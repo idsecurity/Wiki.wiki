@@ -53,3 +53,26 @@ Check if service is enabled:
 
 `#systemctl is-enabled xinetd.service`
 
+Starting, stopping, restarting services:
+
+`#systemctl start ndsd.service`
+
+`#systemctl stop ndsd.service`
+
+`#systemctl restart ndsd.service`
+
+Checking status of a service:
+
+`#systemctl status ndsd.service`
+
+`#systemctl -l status ndsd.service`
+
+systemd reload:
+
+`#systemctl daemon-reload`
+
+systemd restart:
+
+`#systemctl daemon-rexec`
+
+
