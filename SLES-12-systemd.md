@@ -55,17 +55,17 @@ Check if service is enabled:
 
 Starting, stopping, restarting services:
 
-`#systemctl start ndsd.service`
+`#systemctl start cupsd.service`
 
-`#systemctl stop ndsd.service`
+`#systemctl stop cupsd.service`
 
-`#systemctl restart ndsd.service`
+`#systemctl restart cupsd.service`
 
 Checking status of a service:
 
-`#systemctl status ndsd.service`
+`#systemctl status cupsd.service`
 
-`#systemctl -l status ndsd.service`
+`#systemctl -l status cupsd.service`
 
 systemd reload:
 
