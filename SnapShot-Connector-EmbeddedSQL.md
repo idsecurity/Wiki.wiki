@@ -78,3 +78,98 @@ Call an Oracle function using EmbeddedSQL:
  </actions>
 </rule>
 ```
+
+Call function in Sybase using EmbeddedSQL while binding attributes:
+
+# Make sure the values are Base 64 encoded.
+
+```xml
+<rule>
+	<description>Set variables</description>
+	<conditions>
+		<and/>
+	</conditions>
+	<actions>
+		<do-set-local-variable name="lv.associations" scope="policy">
+			<arg-node-set>
+				<token-src-attr name="DirXML-Associations">
+					<arg-dn>
+						<token-src-attr name="cidPersonDN"/>
+					</arg-dn>
+				</token-src-attr>
+			</arg-node-set>
+		</do-set-local-variable>
+		<do-set-local-variable name="lv.association" scope="policy">
+			<arg-string>
+				<token-base64-encode>
+					<token-xpath expression="$lv.associations[component[@name='volume'] = $dirxml.auto.driverdn]/component[@name='path']"/>
+				</token-base64-encode>
+			</arg-string>
+		</do-set-local-variable>
+		<do-set-local-variable name="lv.userid" scope="policy">
+			<arg-string>
+				<token-base64-encode>
+					<token-substring length="20">
+						<token-src-attr name="cidUserID"/>
+					</token-substring>
+				</token-base64-encode>
+			</arg-string>
+		</do-set-local-variable>
+		<do-set-local-variable name="lv.email" scope="policy">
+			<arg-string>
+				<token-base64-encode>
+					<token-substring length="100">
+						<token-src-attr name="cidEMailAddress"/>
+					</token-substring>
+				</token-base64-encode>
+			</arg-string>
+		</do-set-local-variable>
+		<do-set-local-variable name="lv.password" scope="policy">
+			<arg-string>
+				<token-base64-encode>
+					<token-text xml:space="preserve">-OSPEC-</token-text>
+				</token-base64-encode>
+			</arg-string>
+		</do-set-local-variable>
+		<do-set-local-variable name="lv.date" scope="policy">
+			<arg-string>
+				<token-base64-encode>
+					<token-text xml:space="preserve">Comment </token-text>
+					<token-time format="yyyyMMdd HH:mm:ss"/>
+				</token-base64-encode>
+			</arg-string>
+		</do-set-local-variable>
+	</actions>
+</rule>
+```
+# Bind the values
+
+```xml
+<do-set-local-variable name="lv.sqlquery.update" scope="policy">
+	<arg-node-set>
+		<token-xml-parse>
+			<token-text xml:space="preserve">&lt;nds dtdversion="2.0" ndsversion="8.x">
+    &lt;input xmlns:ssc="urn:dirxml:ssc">
+        &lt;ssc:sql ssc:class-cfg="Person">
+            &lt;ssc:statement>EXEC fnILMWrite  %(lv.association),%(lv.userid),%(lv.email),%(lv.password),%(lv.date)&lt;/ssc:statement>
+	    &lt;ssc:bind attr-name="lv.association" ssc:syntax="binary">$lv.association$&lt;/ssc:bind>
+	    &lt;ssc:bind attr-name="lv.userid" ssc:syntax="binary">$lv.userid$&lt;/ssc:bind>
+	    &lt;ssc:bind attr-name="lv.email" ssc:syntax="binary">$lv.email$&lt;/ssc:bind>
+	    &lt;ssc:bind attr-name="lv.password" ssc:syntax="binary">$lv.password$&lt;/ssc:bind>
+	    &lt;ssc:bind attr-name="lv.date" ssc:syntax="binary">$lv.date$&lt;/ssc:bind>
+        &lt;/ssc:sql>
+    &lt;/input>
+&lt;/nds></token-text>
+		</token-xml-parse>
+	</arg-node-set>
+</do-set-local-variable>
+```
+
+# Execute
+```xml
+<do-set-local-variable name="executeSQLupdate" scope="policy">
+	<arg-node-set>
+		<token-xpath expression="cmd:execute($destCommandProcessor,$lv.sqlquery.update)"/>
+	</arg-node-set>
+</do-set-local-variable>
+```
